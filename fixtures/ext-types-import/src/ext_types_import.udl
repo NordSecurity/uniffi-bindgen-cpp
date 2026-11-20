@@ -30,7 +30,17 @@ interface InnerShape {
 [External="uniffi_ext_types_export"]
 typedef trait Vehicle;
 
+[Error]
+interface ExternalFieldsError {
+    BadCoord(Coordinates coord);
+    BadDirection(Direction direction);
+    BadShape(Shape shape);
+};
+
 namespace ext_types_import {
+    [Throws=ExternalFieldsError]
+    void oops_external(u16 i);
+    ExternalFieldsError roundtrip_external_error(ExternalFieldsError e);
     Coordinates roundtrip_coord(Coordinates c);
     sequence<Coordinates> roundtrip_coords(sequence<Coordinates> cs);
     Direction roundtrip_direction(Direction d);
