@@ -76,6 +76,7 @@ test_case(type_flattening)
 test_case(record_enum_methods)
 test_case(renaming)
 test_case(proc_macro)
+test_case(recursive_types)
 
 add_executable(ext_types_import-test
     tests/ext_types_import/main.cpp

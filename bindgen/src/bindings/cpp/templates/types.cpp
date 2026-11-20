@@ -27,6 +27,9 @@
 {% call macros::method_free_defs(e.methods(), type_name, self_expr) %}
 {% call macros::uniffi_trait_free_defs(e.uniffi_trait_methods(), type_name, self_expr) %}
 {%- else %}
+{%- if ci.is_recursive(name) %}
+{% include "enum_recursive.cpp" %}
+{%- endif %}
 {%- let self_expr = format!("uniffi::{}::lower(*this)", ffi_converter_name) %}
 {% call macros::method_defs(e.methods(), type_name, self_expr, " const") %}
 {% call macros::uniffi_trait_defs(e.uniffi_trait_methods(), type_name, type_name, self_expr) %}

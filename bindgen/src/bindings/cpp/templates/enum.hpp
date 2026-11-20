@@ -12,7 +12,16 @@ enum class {{ type_name }}: int32_t {
 };
 {%- call macros::method_free_decls(e.methods(), type_name) %}
 {%- call macros::uniffi_trait_free_decls(e.uniffi_trait_methods(), type_name) %}
+{%- else if ci.is_recursive(e.name()) && variant_definitions %}
+{%- for variant in e.variants() %}
+{% call macros::docstring(variant, 0) %}
+struct {{ type_name }}::{{ variant|variant_name(config.enum_style) }} {
+    {%- call macros::variant_fields(variant, 4) %}
+};
+{%- endfor %}
 {%- else %}
+{%- let recursive = ci.is_recursive(e.name()) %}
+{%- let variant_type_name = e|variant_type(config.enum_style) %}
 namespace uniffi {
 struct {{ ffi_converter_name }};
 } // namespace uniffi
@@ -22,21 +31,28 @@ struct {{ type_name }} {
     friend uniffi::{{ ffi_converter_name }};
 
     {%- for variant in e.variants() %}
+    {%- if recursive %}
+    struct {{ variant|variant_name(config.enum_style) }};
+    {%- else %}
     {%- call macros::docstring(variant, 4) %}
     struct {{ variant|variant_name(config.enum_style) }} {
-        {%- for field in variant.fields() %}
-        {%- call macros::docstring(field, 8) %}
-        {{ field|type_name(ci) }} {% call macros::field_name(field, loop.index) %}
-        {%- match field.default_value() %}
-        {%- when Some with (default) %} = {{ default|default_cpp(field, config.enum_style, ci) }};{%- else -%};
-        {%- endmatch %}
-        {%- endfor %}
+        {%- call macros::variant_fields(variant, 8) %}
     };
+    {%- endif %}
     {%- endfor %}
 
     {%- for variant in e.variants() %}
-    {{ type_name }}({{ variant|variant_name(config.enum_style) }} variant): variant(variant) {}
+    {{ type_name }}({{ variant|variant_name(config.enum_style) }} variant){% if recursive %};{% else %}: variant(variant) {}{% endif %}
     {%- endfor %}
+
+    {%- if recursive %}
+
+    {{ type_name }}(const {{ type_name }} &other);
+    {{ type_name }}({{ type_name }} &&other) noexcept;
+    {{ type_name }} &operator=(const {{ type_name }} &other);
+    {{ type_name }} &operator=({{ type_name }} &&other) noexcept;
+    ~{{ type_name }}();
+    {%- else %}
 
     {{ type_name }}(const {{ type_name }} &other): variant(other.variant) {}
     {{ type_name }}({{ type_name }} &&other): variant(std::move(other.variant)) {}
@@ -50,18 +66,22 @@ struct {{ type_name }} {
         variant = std::move(other.variant);
         return *this;
     }
+    {%- endif %}
 
     /**
      * Returns the variant of this enum
      */
-    const std::variant<{% for variant in e.variants() %}{{ variant|variant_name(config.enum_style) }}{% if !loop.last %}, {% endif %}{% endfor %}> &get_variant() const {
+    const {{ variant_type_name }} &get_variant() const
+    {%- if recursive %};
+    {%- else %} {
         return variant;
     }
+    {%- endif %}
     {%- call macros::method_decls(e.methods(), "", " const") %}
     {%- call macros::uniffi_trait_decls(e.uniffi_trait_methods(), type_name) %}
 
 private:
-    std::variant<{% for variant in e.variants() %}{{ variant|variant_name(config.enum_style) }}{% if !loop.last %}, {% endif %}{% endfor %}> variant;
+    {% if recursive %}std::unique_ptr<{{ variant_type_name }}>{% else %}{{ variant_type_name }}{% endif %} variant;
 
     {{ type_name }}();
 };

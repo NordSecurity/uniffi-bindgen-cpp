@@ -84,7 +84,7 @@ RustBuffer {{ ffi_converter_name }}::lower(const {{ type_name }} &val) {
 }
 
 void {{ ffi_converter_name }}::write(RustStream &stream, const {{ type_name }} &val) {
-    int32_t variant_id = static_cast<int32_t>(val.variant.index() + 1);
+    int32_t variant_id = static_cast<int32_t>(val.get_variant().index() + 1);
 
     stream << variant_id;
 
@@ -102,7 +102,7 @@ void {{ ffi_converter_name }}::write(RustStream &stream, const {{ type_name }} &
             static_assert(always_false_v<T>, "non-exhaustive {{ type_name }} visitor");
         }
         {%- endif %}
-    }, val.variant);
+    }, val.get_variant());
 }
 
 uint64_t {{ ffi_converter_name }}::allocation_size(const {{ type_name|class_name }} &val) {
@@ -124,7 +124,7 @@ uint64_t {{ ffi_converter_name }}::allocation_size(const {{ type_name|class_name
             static_assert(always_false_v<T>, "non-exhaustive {{ type_name }} visitor");
         }
         {%- endif %}
-    }, val.variant);
+    }, val.get_variant());
 
     return size;
 }

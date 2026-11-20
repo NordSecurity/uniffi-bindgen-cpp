@@ -117,6 +117,15 @@
 {%- endfor %}
 {%- endmacro %}
 
+{%- macro variant_fields(variant, indent) %}
+{%- for field in variant.fields() %}
+{%- call docstring(field, indent) %}
+{{ indent|spaces }}{{ field|type_name(ci) }} {% call field_name(field, loop.index) %}
+{%- match field.default_value() %}
+{%- when Some with (default) %} = {{ default|default_cpp(field, config.enum_style, ci) }};{%- else -%};
+{%- endmatch %}
+{%- endfor %}
+{%- endmacro %}
 
 {% macro field_name(field, field_num) %}
 {%- if field.name().is_empty() -%}
