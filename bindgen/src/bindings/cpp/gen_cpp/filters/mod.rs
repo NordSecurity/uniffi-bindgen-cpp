@@ -1,8 +1,8 @@
 use heck::{ToShoutySnakeCase, ToSnakeCase, ToUpperCamelCase};
 use uniffi_bindgen::{
     interface::{
-        Argument, AsType, DefaultValue, FfiType, Literal, Method, Object, Type, UniffiTraitMethods,
-        Variant,
+        Argument, AsType, DefaultValue, FfiType, Field, Literal, Method, Object, Type,
+        UniffiTraitMethods, Variant,
     },
     ComponentInterface,
 };
@@ -535,4 +535,72 @@ pub(crate) fn cpp_deref(type_: Type, ci: &ComponentInterface) -> Result<String> 
         }
     }
     Ok("".to_string())
+}
+
+pub(crate) fn fields_default_constructible(
+    variant: &Variant,
+    ci: &ComponentInterface,
+) -> Result<bool> {
+    Ok(fields_are_default_constructible(
+        variant.fields(),
+        ci,
+        &mut Vec::new(),
+    ))
+}
+
+fn fields_are_default_constructible(
+    fields: &[Field],
+    ci: &ComponentInterface,
+    visiting: &mut Vec<String>,
+) -> bool {
+    fields.iter().all(|field| {
+        field.default_value().is_some() || is_default_constructible(&field.as_type(), ci, visiting)
+    })
+}
+
+/// The interface of the crate that declares `type_`. For an external type, it is only found when generating from a library.
+fn defining_interface<'a>(
+    type_: &Type,
+    ci: &'a ComponentInterface,
+) -> Option<&'a ComponentInterface> {
+    match type_.crate_name() {
+        Some(crate_name) if crate_name != ci.crate_name() => {
+            ci.find_component_interface(crate_name)
+        }
+        _ => Some(ci),
+    }
+}
+
+/// External enums and records are assumed not to be when not generating from a library.
+fn is_default_constructible(
+    type_: &Type,
+    ci: &ComponentInterface,
+    visiting: &mut Vec<String>,
+) -> bool {
+    match type_ {
+        Type::Enum { name, .. } => {
+            ci.is_name_used_as_error(name)
+                || defining_interface(type_, ci)
+                    .and_then(|iface| iface.get_enum_definition(name))
+                    .is_some_and(|e| e.is_flat())
+        }
+        Type::Record { module_path, name } => {
+            let key = format!("{module_path}::{name}");
+            if visiting.contains(&key) {
+                return false;
+            }
+            let Some(record) =
+                defining_interface(type_, ci).and_then(|iface| iface.get_record_definition(name))
+            else {
+                return false;
+            };
+            visiting.push(key);
+            let result = fields_are_default_constructible(record.fields(), ci, visiting);
+            visiting.pop();
+            result
+        }
+        Type::Custom { builtin, .. } => is_default_constructible(builtin, ci, visiting),
+        Type::Box { inner_type } => is_default_constructible(inner_type, ci, visiting),
+        _ => true,
+    }
 }

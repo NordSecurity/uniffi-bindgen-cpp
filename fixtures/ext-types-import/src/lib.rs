@@ -88,4 +88,48 @@ impl Greeter for LocalGreeter {
     }
 }
 
+// An error whose variants hold types from another crate
+pub enum ExternalFieldsError {
+    BadCoord { coord: Coordinates },
+    BadDirection { direction: Direction },
+    BadShape { shape: Shape },
+}
+
+impl std::fmt::Debug for ExternalFieldsError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(match self {
+            ExternalFieldsError::BadCoord { .. } => "BadCoord",
+            ExternalFieldsError::BadDirection { .. } => "BadDirection",
+            ExternalFieldsError::BadShape { .. } => "BadShape",
+        })
+    }
+}
+
+impl std::fmt::Display for ExternalFieldsError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "{self:?}")
+    }
+}
+
+impl std::error::Error for ExternalFieldsError {}
+
+pub fn oops_external(i: u16) -> Result<(), ExternalFieldsError> {
+    match i {
+        0 => Err(ExternalFieldsError::BadCoord {
+            coord: Coordinates { x: 1, y: 2 },
+        }),
+        1 => Err(ExternalFieldsError::BadDirection {
+            direction: Direction::South,
+        }),
+        2 => Err(ExternalFieldsError::BadShape {
+            shape: Shape::Circle { radius: 1.5 },
+        }),
+        _ => panic!("unknown variant {i}"),
+    }
+}
+
+pub fn roundtrip_external_error(e: ExternalFieldsError) -> ExternalFieldsError {
+    e
+}
+
 uniffi::include_scaffolding!("ext_types_import");

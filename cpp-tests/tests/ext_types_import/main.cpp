@@ -94,5 +94,71 @@ int main()
     ASSERT_EQ(car->year(), 1984);
     ASSERT_EQ(ext_types_import::vehicle_year(car), 1984);
 
+    try
+    {
+        ext_types_import::oops_external(0);
+        ASSERT_TRUE(false);
+    }
+    catch (ext_types_import::external_fields_error::BadCoord &e)
+    {
+        ASSERT_EQ(e.coord.x, 1);
+        ASSERT_EQ(e.coord.y, 2);
+    }
+    catch (...)
+    {
+        ASSERT_TRUE(false);
+    }
+
+    try
+    {
+        ext_types_import::oops_external(1);
+        ASSERT_TRUE(false);
+    }
+    catch (ext_types_import::external_fields_error::BadDirection &e)
+    {
+        ASSERT_TRUE(e.direction == ext_types_export::Direction::kSouth);
+    }
+    catch (...)
+    {
+        ASSERT_TRUE(false);
+    }
+
+    try
+    {
+        ext_types_import::oops_external(2);
+        ASSERT_TRUE(false);
+    }
+    catch (ext_types_import::external_fields_error::BadShape &e)
+    {
+        ASSERT_EQ(std::get<ext_types_export::Shape::kCircle>(e.shape.get_variant()).radius, 1.5);
+    }
+    catch (...)
+    {
+        ASSERT_TRUE(false);
+    }
+
+    auto bad_coord = std::make_shared<ext_types_import::external_fields_error::BadCoord>();
+    bad_coord->coord = ext_types_export::Coordinates{5, 6};
+    auto bad_coord_back = std::dynamic_pointer_cast<ext_types_import::external_fields_error::BadCoord>(
+        ext_types_import::roundtrip_external_error(bad_coord));
+    ASSERT_TRUE(bad_coord_back != nullptr);
+    ASSERT_EQ(bad_coord_back->coord.x, 5);
+    ASSERT_EQ(bad_coord_back->coord.y, 6);
+
+    auto bad_direction = std::make_shared<ext_types_import::external_fields_error::BadDirection>("message");
+    bad_direction->direction = ext_types_export::Direction::kNorth;
+    auto bad_direction_back = std::dynamic_pointer_cast<ext_types_import::external_fields_error::BadDirection>(
+        ext_types_import::roundtrip_external_error(bad_direction));
+    ASSERT_TRUE(bad_direction_back != nullptr);
+    ASSERT_TRUE(bad_direction_back->direction == ext_types_export::Direction::kNorth);
+
+    auto bad_shape = std::make_shared<ext_types_import::external_fields_error::BadShape>(
+        ext_types_export::Shape(ext_types_export::Shape::kRectangle{2.0, 3.0}));
+    auto bad_shape_back = std::dynamic_pointer_cast<ext_types_import::external_fields_error::BadShape>(
+        ext_types_import::roundtrip_external_error(bad_shape));
+    ASSERT_TRUE(bad_shape_back != nullptr);
+    ASSERT_EQ(std::get<ext_types_export::Shape::kRectangle>(bad_shape_back->shape.get_variant()).width, 2.0);
+    ASSERT_EQ(std::get<ext_types_export::Shape::kRectangle>(bad_shape_back->shape.get_variant()).height, 3.0);
+
     return 0;
 }
