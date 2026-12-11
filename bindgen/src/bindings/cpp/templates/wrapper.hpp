@@ -71,6 +71,19 @@ typedef {{ type_name }} {{ name }};
 {%- endmatch %}
 {%- endfor %}
 
+{%- for typ in ci.iter_local_types() %}
+{%- let type_name = typ|type_name(ci) %}
+{%- match typ %}
+{%- when Type::Enum { module_path, name } %}
+{%- let e = ci.get_enum_definition(name).unwrap() %}
+{%- if ci.is_recursive(name) && !ci.is_name_used_as_error(name) %}
+{%- let variant_definitions = false %}
+{% include "enum.hpp" %}
+{%- endif %}
+{%- else %}
+{%- endmatch %}
+{%- endfor %}
+
 {%- for typ in self.sorted_types(ci.iter_local_types()) %}
 {%- let type_name = typ|type_name(ci) %}
 {%- match typ %}
@@ -79,6 +92,7 @@ typedef {{ type_name }} {{ name }};
 {%- if ci.is_name_used_as_error(name) %}
 {% include "err.hpp" %}
 {%- else %}
+{%- let variant_definitions = true %}
 {% include "enum.hpp" %}
 {%- endif %}
 {%- when Type::Record { module_path, name } %}

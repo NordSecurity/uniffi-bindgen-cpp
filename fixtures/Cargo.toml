@@ -33,6 +33,7 @@ uniffi-reserved-field-name = { path = "reserved-field-name" }
 uniffi-type-flattening = { path = "type-flattening" }
 uniffi-record-enum-methods = { path = "record-enum-methods" }
 uniffi-renaming = { path = "renaming" }
+uniffi-recursive-types = { path = "recursive-types" }
 
 uniffi-ext-types-export = { path = "ext-types-export" }
 uniffi-ext-types-import = { path = "ext-types-import" }

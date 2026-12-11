@@ -1,0 +1,11 @@
+namespace recursive_types {
+    i32 udl_tree_sum(UdlTree tree);
+    UdlTree udl_tree_roundtrip(UdlTree tree);
+};
+
+[Enum]
+interface UdlTree {
+    Leaf(i32 value);
+    Branch(sequence<UdlTree> children);
+    Named(record<string, UdlTree> children);
+};

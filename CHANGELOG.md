@@ -4,6 +4,7 @@
 - Core: Update bindgen to UniFFI v0.32.2. Minimum Rust version is now `1.90`
 - Core: Add support for `HashSet<T>`, generated as `std::unordered_set<T>`
 - Core: Add support for `Box<T>`
+- Core: Add support for recursive enums
 - Core: `&[u8]` / `[ByRef] bytes` arguments are passed to Rust without copying
 - Core: Fix error variants holding enums with fields
 

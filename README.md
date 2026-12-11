@@ -43,7 +43,6 @@ C++20 is required to compile the bindings.
 The following uniffi features are unsupported.
 
 * Async functions
-* Recursive enums and records
 * Excluding items through `exclude` in `uniffi.toml`
 * Sets of, or maps keyed by, records or enums with fields
 * Docstrings on custom types

@@ -1,4 +1,4 @@
-use crate::bindings::cpp::CodeType;
+use crate::bindings::cpp::{gen_cpp::filters::unboxed_type, CodeType};
 use uniffi_bindgen::{
     interface::{Literal, Type},
     ComponentInterface,
@@ -17,7 +17,7 @@ impl OptionalCodeType {
     }
 
     pub(crate) fn can_dereference(inner_type: &Type, ci: &ComponentInterface) -> bool {
-        match inner_type {
+        match unboxed_type(inner_type) {
             Type::Object { .. } | Type::CallbackInterface { .. } => true,
             Type::Enum { name, .. } => ci.is_name_used_as_error(name),
             _ => false,

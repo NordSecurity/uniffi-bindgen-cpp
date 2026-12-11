@@ -838,6 +838,7 @@ dependencies = [
  "uniffi-fixture-time",
  "uniffi-fixture-trait-methods",
  "uniffi-record-enum-methods",
+ "uniffi-recursive-types",
  "uniffi-renaming",
  "uniffi-reserved-field-name",
  "uniffi-type-flattening",
@@ -1022,6 +1023,14 @@ dependencies = [
 
 [[package]]
 name = "uniffi-record-enum-methods"
+version = "0.1.0"
+dependencies = [
+ "thiserror 2.0.16",
+ "uniffi",
+]
+
+[[package]]
+name = "uniffi-recursive-types"
 version = "0.1.0"
 dependencies = [
  "thiserror 2.0.16",

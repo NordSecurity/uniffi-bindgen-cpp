@@ -1,7 +1,7 @@
 use heck::{ToShoutySnakeCase, ToSnakeCase, ToUpperCamelCase};
 use uniffi_bindgen::{
     interface::{
-        Argument, AsType, DefaultValue, FfiType, Field, Literal, Method, Object, Type,
+        Argument, AsType, DefaultValue, Enum, FfiType, Field, Literal, Method, Object, Type,
         UniffiTraitMethods, Variant,
     },
     ComponentInterface,
@@ -450,6 +450,19 @@ pub(crate) fn variant_name(v: &Variant, enum_style: &EnumStyle) -> Result<String
     Ok(CppCodeOracle.enum_variant_name(v.name(), enum_style))
 }
 
+pub(crate) fn variant_type(e: &Enum, enum_style: &EnumStyle) -> Result<String> {
+    let variants = e
+        .variants()
+        .iter()
+        .map(|v| CppCodeOracle.enum_variant_name(v.name(), enum_style))
+        .collect::<Vec<_>>();
+    Ok(format!("std::variant<{}>", variants.join(", ")))
+}
+
+pub(crate) fn spaces(count: &i32) -> Result<String> {
+    Ok(" ".repeat(*count as usize))
+}
+
 pub(crate) fn ffi_type_name(ffi_type: &FfiType) -> Result<String> {
     Ok(match ffi_type {
         FfiType::UInt8 => "uint8_t".into(),
@@ -528,9 +541,16 @@ pub(crate) fn can_dereference_optional(type_: &Type, ci: &ComponentInterface) ->
     Ok(result)
 }
 
+pub(crate) fn unboxed_type(ty: &Type) -> &Type {
+    match ty {
+        Type::Box { inner_type } => unboxed_type(inner_type),
+        _ => ty,
+    }
+}
+
 pub(crate) fn cpp_deref(type_: Type, ci: &ComponentInterface) -> Result<String> {
-    if let Type::Enum { name, .. } = type_ {
-        if ci.is_name_used_as_error(&name) {
+    if let Type::Enum { name, .. } = unboxed_type(&type_) {
+        if ci.is_name_used_as_error(name) {
             return Ok("*".to_string());
         }
     }

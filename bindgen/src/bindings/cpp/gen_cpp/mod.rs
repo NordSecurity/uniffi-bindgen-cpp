@@ -193,7 +193,7 @@ impl<'a> CppWrapperHeader<'a> {
         &self,
         types: impl Iterator<Item = &'a Type>,
     ) -> impl Iterator<Item = Type> {
-        let mut definition_topology = self
+        let links = self
             .ci
             .iter_local_types()
             .filter_map(|type_| {
@@ -250,13 +250,20 @@ impl<'a> CppWrapperHeader<'a> {
             .flat_map(|(name, types)| {
                 types
                     .into_iter()
+                    // Leaving recursive enums out to break the cycle
+                    .filter(
+                        |ty| !matches!(ty, Type::Enum { name, .. } if self.ci.is_recursive(name)),
+                    )
                     .filter_map(type_name)
                     .map(|field_name| DependencyLink {
                         prec: field_name,
                         succ: name,
                     })
             })
-            .collect::<TopologicalSort<_>>();
+            .collect::<Vec<_>>();
+
+        let mut unordered: BTreeSet<&str> = links.iter().flat_map(|l| [l.prec, l.succ]).collect();
+        let mut definition_topology = links.into_iter().collect::<TopologicalSort<_>>();
 
         let local_types: HashMap<&str, &Type> = self
             .ci
@@ -268,6 +275,7 @@ impl<'a> CppWrapperHeader<'a> {
         while !definition_topology.peek_all().is_empty() {
             let list = definition_topology.pop_all();
             for name in list {
+                unordered.remove(name);
                 // External types are defined in their own namespace's header with their own
                 // converters declared, which we `#include`. They must not enter the local
                 // definition ordering, or we'd try to emit a definition we don't have.
@@ -278,7 +286,10 @@ impl<'a> CppWrapperHeader<'a> {
         }
 
         if !definition_topology.is_empty() {
-            panic!("Cyclic dependency detected");
+            panic!(
+                "Cyclic dependency between: {}",
+                unordered.into_iter().collect::<Vec<_>>().join(", ")
+            );
         }
 
         let rest = types
