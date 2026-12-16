@@ -34,6 +34,7 @@ uniffi-type-flattening = { path = "type-flattening" }
 uniffi-record-enum-methods = { path = "record-enum-methods" }
 uniffi-renaming = { path = "renaming" }
 uniffi-recursive-types = { path = "recursive-types" }
+uniffi-hashable-types = { path = "hashable-types" }
 
 uniffi-ext-types-export = { path = "ext-types-export" }
 uniffi-ext-types-import = { path = "ext-types-import" }

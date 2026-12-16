@@ -62,6 +62,11 @@ pub fn roundtrip_coord_map(
     locations
 }
 
+// A map keyed by a record from another crate, the hash of which is defined in its bindings
+pub fn roundtrip_coord_names(names: HashMap<Coordinates, String>) -> HashMap<Coordinates, String> {
+    names
+}
+
 pub fn roundtrip_counter_list(cs: Vec<Arc<Counter>>) -> Vec<Arc<Counter>> {
     cs
 }

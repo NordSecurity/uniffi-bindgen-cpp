@@ -837,6 +837,7 @@ dependencies = [
  "uniffi-fixture-proc-macro",
  "uniffi-fixture-time",
  "uniffi-fixture-trait-methods",
+ "uniffi-hashable-types",
  "uniffi-record-enum-methods",
  "uniffi-recursive-types",
  "uniffi-renaming",
@@ -1018,6 +1019,13 @@ source = "git+https://github.com/mozilla/uniffi-rs.git?tag=v0.32.2#7bc621ee9d0d1
 dependencies = [
  "once_cell",
  "thiserror 2.0.16",
+ "uniffi",
+]
+
+[[package]]
+name = "uniffi-hashable-types"
+version = "0.1.0"
+dependencies = [
  "uniffi",
 ]
 

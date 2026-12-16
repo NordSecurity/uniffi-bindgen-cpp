@@ -2,7 +2,10 @@
 
 ----
 - Core: Update bindgen to UniFFI v0.32.2. Minimum Rust version is now `1.90`
+- Core: **BREAKING** Records and enums with fields now define `operator==` and `std::hash`.
+  A custom type with a configured `type_name` must provide both.
 - Core: Add support for `HashSet<T>`, generated as `std::unordered_set<T>`
+- Core: Add support for sets of, and maps keyed by, records, enums, sequences, bytes, timestamps and durations.
 - Core: Add support for `Box<T>`
 - Core: Add support for recursive enums
 - Core: `&[u8]` / `[ByRef] bytes` arguments are passed to Rust without copying

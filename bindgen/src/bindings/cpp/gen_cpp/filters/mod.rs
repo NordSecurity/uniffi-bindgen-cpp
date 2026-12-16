@@ -1,8 +1,8 @@
 use heck::{ToShoutySnakeCase, ToSnakeCase, ToUpperCamelCase};
 use uniffi_bindgen::{
     interface::{
-        Argument, AsType, DefaultValue, Enum, FfiType, Field, Literal, Method, Object, Type,
-        UniffiTraitMethods, Variant,
+        Argument, AsType, DefaultValue, Enum, FfiType, Field, Literal, Method, Object, Record,
+        Type, UniffiTraitMethods, Variant,
     },
     ComponentInterface,
 };
@@ -270,6 +270,59 @@ pub(crate) fn uniffi_trait_list(
             })
         })
         .collect())
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum EqHashSource {
+    /// Not generated.
+    None,
+    /// Goes field by field.
+    Fields,
+    /// Calls the `Eq` or `Hash` trait that the Rust type exports.
+    Rust,
+}
+
+pub(crate) fn equality(type_: &Type, ci: &ComponentInterface) -> Result<EqHashSource> {
+    Ok(eq_hash_sources(type_, ci).0)
+}
+
+pub(crate) fn hashing(type_: &Type, ci: &ComponentInterface) -> Result<EqHashSource> {
+    Ok(eq_hash_sources(type_, ci).1)
+}
+
+/// Records and enums with fields are compared and hashed field by field unless they hold an object.
+/// A type holding an object gets both only if it exports both.
+fn eq_hash_sources(type_: &Type, ci: &ComponentInterface) -> (EqHashSource, EqHashSource) {
+    let traits = match type_ {
+        Type::Record { name, .. } => ci
+            .get_record_definition(name)
+            .map(Record::uniffi_trait_methods),
+        Type::Enum { name, .. } if !ci.is_name_used_as_error(name) => ci
+            .get_enum_definition(name)
+            .filter(|enum_| !enum_.is_flat())
+            .map(Enum::uniffi_trait_methods),
+        _ => None,
+    };
+
+    let Some(traits) = traits else {
+        return (EqHashSource::None, EqHashSource::None);
+    };
+
+    let (rust_eq, rust_hash) = (traits.eq_eq.is_some(), traits.hash_hash.is_some());
+    if ci.item_contains_object_references(type_) && !(rust_eq && rust_hash) {
+        return (EqHashSource::None, EqHashSource::None);
+    }
+
+    let eq_source = match rust_eq {
+        true => EqHashSource::Rust,
+        false => EqHashSource::Fields,
+    };
+    let hash_source = match rust_hash {
+        true => EqHashSource::Rust,
+        false => EqHashSource::Fields,
+    };
+
+    (eq_source, hash_source)
 }
 
 pub(crate) trait AsCodeType {
