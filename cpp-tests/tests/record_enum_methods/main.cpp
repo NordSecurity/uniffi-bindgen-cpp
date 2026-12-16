@@ -1,6 +1,7 @@
 #include "test_common.hpp"
 
 #include <cmath>
+#include <numbers>
 #include <record_enum_methods.hpp>
 
 void test_record_methods()
@@ -24,7 +25,7 @@ void test_enum_methods()
     auto circle = record_enum_methods::Shape(record_enum_methods::Shape::kCircle{.radius = 2.0});
     auto rectangle = record_enum_methods::Shape(record_enum_methods::Shape::kRectangle{.width = 3.0, .height = 4.0});
 
-    ASSERT_TRUE(std::abs(circle.area() - (M_PI * 4.0)) < 1e-9);
+    ASSERT_TRUE(std::abs(circle.area() - (std::numbers::pi * 4.0)) < 1e-9);
     ASSERT_TRUE(std::abs(rectangle.area() - 12.0) < 1e-9);
 
     ASSERT_EQ("circle r=2", circle.describe());

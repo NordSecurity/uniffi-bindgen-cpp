@@ -21,7 +21,9 @@ uniffi-bindgen-cpp path/to/definitions.udl --config path/to/uniffi.toml
   - `imports` (optional) - any imports required to satisfy this type.
 
   - `type_name` (optional) - the name to represent the type in generated bindings. Default is the
-        type alias name from UDL, e.g. `Url`.
+        type alias name from UDL, e.g. `Url`. Records and enums are compared and hashed field by field,
+        so if the custom type is a field of one, the C++ type must provide `operator==` and a
+        `std::hash` specialization.
 
   - `into_custom` (required) - an expression to convert from the underlying type into custom type. `{}` will
         will be expanded into variable containing the underlying value. The expression is used in a

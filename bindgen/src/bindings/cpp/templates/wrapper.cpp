@@ -130,3 +130,4 @@ void rust_call_trait_interface_with_error(RustCallStatus* status, F make_call, W
 {% include "fn_def.cpp" %}
 {% endfor -%}
 } // namespace {{ namespace }}
+{% include "hash_tmpl.cpp" %}

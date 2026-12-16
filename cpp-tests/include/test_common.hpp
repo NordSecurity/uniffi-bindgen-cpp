@@ -1,3 +1,5 @@
+// CMake defined NDEBUG flag by default on Release mode, which make `assert` do nothing
+#undef NDEBUG
 #include <cassert>
 #include <iostream>
 #include <vector>

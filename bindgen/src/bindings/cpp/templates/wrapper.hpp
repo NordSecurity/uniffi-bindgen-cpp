@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <bit>
 #include <chrono>
+#include <cstddef>
 #include <cstdint>
 #include <exception>
 #include <functional>
@@ -13,8 +14,10 @@
 #include <optional>
 #include <stdexcept>
 #include <streambuf>
+#include <string>
 #include <type_traits>
 #include <variant>
+#include <unordered_map>
 #include <unordered_set>
 #include <vector>
 
@@ -37,6 +40,13 @@ namespace uniffi {
 }
 #endif
 
+#ifndef UNIFFI_CPP_HASH
+#define UNIFFI_CPP_HASH
+namespace uniffi {
+{% include "hash_helpers.cpp" %}
+}
+#endif
+
 {%- import "macros.cpp" as macros %}
 {% call macros::docstring_value(ci.namespace_docstring(), 0) %}
 namespace {{ namespace }} {
@@ -46,12 +56,12 @@ namespace {{ namespace }} {
 {%- when Type::Enum { module_path, name } %}
 {%- let e = ci.get_enum_definition(name).unwrap() %}
 {%- if ci.is_name_used_as_error(name) || !e.is_flat() %}
-struct {{ name }};
+struct {{ name|class_name }};
 {%- else %}
-enum class {{ name }};
+enum class {{ name|class_name }};
 {%- endif %}
 {%- when Type::Record { module_path, name } %}
-struct {{ name }};
+struct {{ name|class_name }};
 {%- when Type::Object { module_path, name, imp } %}
 struct {{ name }};
 {%- when Type::CallbackInterface { module_path, name } %}
@@ -70,6 +80,17 @@ typedef {{ type_name }} {{ name }};
 {%- else %}
 {%- endmatch %}
 {%- endfor %}
+} // namespace {{ namespace }}
+
+{%- for typ in ci.iter_local_types() %}
+{%- if typ|hashing(ci) != EqHashSource::None %}
+template <> struct std::hash<::{{ namespace }}::{{ typ|type_name(ci) }}> {
+    std::size_t operator()(const ::{{ namespace }}::{{ typ|type_name(ci) }} &value) const;
+};
+{%- endif %}
+{%- endfor %}
+
+namespace {{ namespace }} {
 
 {%- for typ in ci.iter_local_types() %}
 {%- let type_name = typ|type_name(ci) %}

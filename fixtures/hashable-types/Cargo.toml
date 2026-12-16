@@ -1,0 +1,11 @@
+[package]
+name = "uniffi-hashable-types"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+crate-type = ["lib", "cdylib"]
+name = "uniffi_hashable_types"
+
+[dependencies]
+uniffi = { workspace = true }

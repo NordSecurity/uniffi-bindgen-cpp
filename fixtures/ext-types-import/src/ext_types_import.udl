@@ -53,6 +53,7 @@ namespace ext_types_import {
     Shape roundtrip_shape(Shape s);
     InnerShape roundtrip_inner(InnerShape i);
     record<string, Coordinates> roundtrip_coord_map(record<string, Coordinates> locations);
+    record<Coordinates, string> roundtrip_coord_names(record<Coordinates, string> names);
     sequence<Counter> roundtrip_counter_list(sequence<Counter> cs);
     i32 vehicle_year(Vehicle v);
 };

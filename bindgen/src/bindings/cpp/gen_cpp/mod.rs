@@ -17,7 +17,7 @@ use std::{
 
 use anyhow::{bail, Context, Result};
 use askama::Template;
-use filters::CppCodeOracle;
+use filters::{CppCodeOracle, EqHashSource};
 use serde::{Deserialize, Serialize};
 use topological_sort::{DependencyLink, TopologicalSort};
 use uniffi_bindgen::{interface::*, Component, ComponentInterface};

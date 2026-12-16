@@ -100,6 +100,33 @@ impl CodeType for SequenceCodeType {
     }
 }
 
+/// Whether a set or a map has to name a hasher for its keys, as C++ has no `std::hash` for
+/// them. `uniffi::Hasher` works for any key, but the others keep the plain container type.
+fn needs_hasher(key: &Type) -> bool {
+    match key {
+        Type::Bytes
+        | Type::Sequence { .. }
+        | Type::Timestamp
+        | Type::Duration
+        | Type::Set { .. }
+        | Type::Map { .. } => true,
+        Type::Optional { inner_type } | Type::Box { inner_type } => needs_hasher(inner_type),
+        Type::Custom { builtin, .. } => needs_hasher(builtin),
+        _ => false,
+    }
+}
+
+fn hasher_argument(key: &Type, ci: &ComponentInterface) -> String {
+    if needs_hasher(key) {
+        format!(
+            ", ::uniffi::Hasher<{}>",
+            CppCodeOracle.find(key).type_label(ci)
+        )
+    } else {
+        String::new()
+    }
+}
+
 #[derive(Debug)]
 pub(crate) struct SetCodeType {
     inner: Type,
@@ -114,8 +141,9 @@ impl SetCodeType {
 impl CodeType for SetCodeType {
     fn type_label(&self, ci: &ComponentInterface) -> String {
         format!(
-            "std::unordered_set<{}>",
-            CppCodeOracle.find(&self.inner).type_label(ci)
+            "std::unordered_set<{}{}>",
+            CppCodeOracle.find(&self.inner).type_label(ci),
+            hasher_argument(&self.inner, ci),
         )
     }
 
@@ -163,9 +191,10 @@ impl MapCodeType {
 impl CodeType for MapCodeType {
     fn type_label(&self, ci: &ComponentInterface) -> String {
         format!(
-            "std::unordered_map<{}, {}>",
+            "std::unordered_map<{}, {}{}>",
             CppCodeOracle.find(self.key()).type_label(ci),
             CppCodeOracle.find(self.value()).type_label(ci),
+            hasher_argument(self.key(), ci),
         )
     }
 
