@@ -10,4 +10,13 @@ struct {{ type_name }} {
     {%- endfor %}
     {%- call macros::method_decls(rec.methods(), "", " const") %}
     {%- call macros::uniffi_trait_decls(rec.uniffi_trait_methods(), type_name) %}
+    {%- match typ|equality(ci) %}
+    {%- when EqHashSource::Fields %}
+
+    bool operator==(const {{ type_name }} &) const = default;
+    {%- when EqHashSource::Rust %}
+
+    bool operator==(const {{ type_name }} &other) const { return eq(other); }
+    {%- when EqHashSource::None %}
+    {%- endmatch %}
 };

@@ -18,3 +18,9 @@
 auto {{ type_name }}::get_variant() const -> const {{ variant_type_name }} & {
     return *variant;
 }
+{%- if typ|equality(ci) == EqHashSource::Fields %}
+
+bool {{ type_name }}::operator==(const {{ type_name }} &other) const {
+    return *variant == *other.variant;
+}
+{%- endif %}

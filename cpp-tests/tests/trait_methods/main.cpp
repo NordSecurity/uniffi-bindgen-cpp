@@ -67,6 +67,7 @@ void test_proc_methods() {
 }
 
 void test_record_traits() {
+    // TraitRecord { s, i } exports Eq and Hash that look only at the string `s` and ignore `i`
     auto recordA1 = trait_methods::TraitRecord { .s = "a", .i = 1 };
     auto recordA2 = trait_methods::TraitRecord { .s = "a", .i = 2 };
     auto recordB1 = trait_methods::TraitRecord { .s = "b", .i = 1 };
@@ -84,11 +85,18 @@ void test_record_traits() {
 
     ASSERT_EQ("TraitRecord { s: \"a\", i: 1 }", recordA1.to_debug_string());
 
+    ASSERT_TRUE(recordA1 == recordA2);
+    ASSERT_TRUE(recordA1 != recordB1);
+    ASSERT_EQ(std::hash<trait_methods::TraitRecord>()(recordA1), std::hash<trait_methods::TraitRecord>()(recordA2));
+    auto records = std::unordered_set<trait_methods::TraitRecord> { recordA1, recordA2, recordB1 };
+    ASSERT_EQ(2u, records.size());
+
     auto udlRecord1 = trait_methods::UdlRecord { .s = "a", .i = 1 };
     auto udlRecord2 = trait_methods::UdlRecord { .s = "a", .i = 2 };
     ASSERT_TRUE(udlRecord1.eq(udlRecord2));
     ASSERT_EQ(0, udlRecord1.cmp(udlRecord2));
     ASSERT_EQ(udlRecord1.hash(), udlRecord2.hash());
+    ASSERT_TRUE(udlRecord1 == udlRecord2);
 }
 
 void test_enum_traits() {
@@ -115,6 +123,11 @@ void test_enum_traits() {
     ASSERT_EQ("S(\"variantS1\")", variantS1.to_debug_string());
     ASSERT_EQ("TraitEnum::I(0)", variantI0.to_string());
 
+    ASSERT_TRUE(variantS1 == variantS2);
+    ASSERT_TRUE(variantS1 != variantI0);
+    auto variants = std::unordered_set<TraitEnum> { variantS1, variantS2, variantI0, variantN };
+    ASSERT_EQ(3u, variants.size());
+
     using UdlEnum = trait_methods::UdlEnum;
     auto udlVariantS1 = UdlEnum(UdlEnum::kS { .s = "variantS1" });
     auto udlVariantS2 = UdlEnum(UdlEnum::kS { .s = "variantS2" });
@@ -123,6 +136,7 @@ void test_enum_traits() {
     ASSERT_TRUE(udlVariantS1.eq(udlVariantS2));
     ASSERT_EQ(0, udlVariantS1.cmp(udlVariantS2));
     ASSERT_EQ(udlVariantS1.hash(), udlVariantS2.hash());
+    ASSERT_TRUE(udlVariantS1 == udlVariantS2);
     ASSERT_EQ(-1, udlVariantS1.cmp(udlVariantI0));
 }
 

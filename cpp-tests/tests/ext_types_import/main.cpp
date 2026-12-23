@@ -77,6 +77,13 @@ int main()
     ASSERT_EQ(r_locations["blood falls"].x, 77);
     ASSERT_EQ(r_locations["uluru"].y, 131);
 
+    std::unordered_map<ext_types_export::Coordinates, std::string> names;
+    names[ext_types_export::Coordinates{77, 162}] = "blood falls";
+    names[ext_types_export::Coordinates{15, 131}] = "uluru";
+    auto r_names = ext_types_import::roundtrip_coord_names(names);
+    ASSERT_EQ(r_names, names);
+    ASSERT_EQ(r_names.at(ext_types_export::Coordinates{15, 131}), "uluru");
+
     std::vector<std::shared_ptr<ext_types_export::Counter>> counters;
     auto counter_a = ext_types_export::Counter::init();
     counter_a->increment();

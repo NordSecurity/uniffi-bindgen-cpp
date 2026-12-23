@@ -44,7 +44,9 @@ The following uniffi features are unsupported.
 
 * Async functions
 * Excluding items through `exclude` in `uniffi.toml`
-* Sets of, or maps keyed by, records or enums with fields
+* Sets of, or maps keyed by, records or enums that hold an object, unless they export both `Eq` and `Hash`
+* Comparing by value an error held in a record or enum. It is compared by identity
+* Recursive records without an enum in the cycle, and enums on overlapping recursive cycles
 * Docstrings on custom types
 * UniFFI's [global configuration file](https://mozilla.github.io/uniffi-rs/latest/bindings.html#global-configuration).
   `--config` takes a `uniffi.toml`-style file instead
