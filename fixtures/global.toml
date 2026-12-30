@@ -1,0 +1,4 @@
+# Global config file. The `renaming` test uses this name, along with the ones from `renaming/uniffi.toml`.
+
+[crates.uniffi_renaming.bindings.cpp.rename]
+make_rust_enum = "make_cpp_enum"

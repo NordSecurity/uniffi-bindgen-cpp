@@ -115,7 +115,8 @@ add_custom_target(libs ALL
 
 add_custom_target(bindings ALL
     DEPENDS libs
-    COMMAND ./uniffi-bindgen-cpp --library ${UNIFFI_FIXTURES_LIB} --out-dir bindings
+    COMMAND ./uniffi-bindgen-cpp ${UNIFFI_FIXTURES_LIB} --out-dir bindings
+        --config ${CMAKE_CURRENT_SOURCE_DIR}/../fixtures/global.toml
     WORKING_DIRECTORY ${BINDINGS_BUILD_DIR}
     COMMENT "Generating bindings"
 )

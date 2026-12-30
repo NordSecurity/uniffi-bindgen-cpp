@@ -802,7 +802,6 @@ dependencies = [
  "anyhow",
  "askama 0.13.1",
  "camino",
- "cargo_metadata",
  "clap",
  "heck 0.4.1",
  "paste",

@@ -16,4 +16,3 @@ topological-sort = "0.2.2"
 textwrap = "0.16.0"
 toml = "1.1"
 uniffi_bindgen = { workspace = true }
-cargo_metadata = "0.23"
