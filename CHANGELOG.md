@@ -8,6 +8,7 @@
 - Core: Add support for sets of, and maps keyed by, records, enums, sequences, bytes, timestamps and durations.
 - Core: Add support for `Box<T>`
 - Core: Add support for recursive enums
+- Core: Add docstrings on custom types
 - Core: `&[u8]` / `[ByRef] bytes` arguments are passed to Rust without copying
 - Core: Fix error variants holding enums with fields
 

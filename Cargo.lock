@@ -834,6 +834,7 @@ dependencies = [
  "uniffi-fixture-callbacks",
  "uniffi-fixture-coverall",
  "uniffi-fixture-docstring",
+ "uniffi-fixture-docstring-proc-macro",
  "uniffi-fixture-proc-macro",
  "uniffi-fixture-time",
  "uniffi-fixture-trait-methods",
@@ -988,6 +989,16 @@ name = "uniffi-fixture-docstring"
 version = "0.22.0"
 source = "git+https://github.com/mozilla/uniffi-rs.git?tag=v0.32.2#7bc621ee9d0d15371d792612707ba5ed4111f950"
 dependencies = [
+ "thiserror 2.0.16",
+ "uniffi",
+]
+
+[[package]]
+name = "uniffi-fixture-docstring-proc-macro"
+version = "0.22.0"
+source = "git+https://github.com/mozilla/uniffi-rs.git?tag=v0.32.2#7bc621ee9d0d15371d792612707ba5ed4111f950"
+dependencies = [
+ "cargo_metadata",
  "thiserror 2.0.16",
  "uniffi",
 ]
