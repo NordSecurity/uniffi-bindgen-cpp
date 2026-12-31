@@ -67,12 +67,15 @@ struct {{ name }};
 {%- when Type::CallbackInterface { module_path, name } %}
 struct {{ name }};
 {%- when Type::Custom { module_path, name, builtin } %}
+{%- let custom_docstring = ci.get_custom_type_definition(name.as_str()).and_then(CustomType::docstring) %}
 {%- match config.custom_types.get(name.as_str()) %}
 {%- when None %}
+{%- call macros::docstring_value(custom_docstring, 0) %}
 typedef {{ builtin|type_name(ci) }} {{ name }};
 {%- when Some with (type_config) %}
 {%- match type_config.type_name %}
 {%- when Some with (type_name) %}
+{%- call macros::docstring_value(custom_docstring, 0) %}
 typedef {{ type_name }} {{ name }};
 {%- else %}
 {%- endmatch %}
