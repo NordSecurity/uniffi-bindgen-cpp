@@ -4,6 +4,14 @@
 - Core: Update bindgen to UniFFI v0.32.2. Minimum Rust version is now `1.90`
 - Core: **BREAKING** Records and enums with fields now define `operator==` and `std::hash`.
   A custom type with a configured `type_name` must provide both.
+- Core: **BREAKING** `--config` takes UniFFI's
+  [global configuration file](https://mozilla.github.io/uniffi-rs/latest/configuration.html#global-configuration),
+  with `[defaults]`, `[crates.<name>]` and `[crate-roots]` sections, and can be used when
+  generating from a library. Old style `uniffi.toml` is ignored with a warning.
+- Core: **BREAKING** `--crate` no longer overrides the crate name when generating from a UDL
+  file. It has to match the name in `Cargo.toml`
+- Core: **BREAKING** Remove `--library` argumeny. The source is read as a UDL file when the file's extension is `.udl`,
+  and as a library otherwise
 - Core: Add support for `HashSet<T>`, generated as `std::unordered_set<T>`
 - Core: Add support for sets of, and maps keyed by, records, enums, sequences, bytes, timestamps and durations.
 - Core: Add support for `Box<T>`

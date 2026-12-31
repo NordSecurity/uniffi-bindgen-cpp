@@ -24,7 +24,7 @@ uniffi-bindgen-cpp path/to/definitions.udl
 ## Generating using a library file
 
 ```bash
-uniffi-bindgen-cpp --library your_rust_library.so --out-dir output_directory
+uniffi-bindgen-cpp your_rust_library.so --out-dir output_directory
 ```
 
 Regardless of the generation method, these files are produced:
@@ -47,18 +47,26 @@ The following uniffi features are unsupported.
 * Sets of, or maps keyed by, records or enums that hold an object, unless they export both `Eq` and `Hash`
 * Comparing by value an error held in a record or enum. It is compared by identity
 * Recursive records without an enum in the cycle, and enums on overlapping recursive cycles
-* UniFFI's [global configuration file](https://mozilla.github.io/uniffi-rs/latest/bindings.html#global-configuration).
-  `--config` takes a `uniffi.toml`-style file instead
 
 # Configuration options
 
-It's possible to [configure some settings](docs/CONFIGURATION.md) by passing `--config`
-argument to the generator.
+It's possible to [configure some settings](docs/CONFIGURATION.md) in the `uniffi.toml` file of
+each crate, and in a global configuration file passed to the generator via `--config` argument.
 
-Note: configuration is not supported when using library mode
+## Configuring with a single UDL file
+
+The `uniffi.toml` is taken from the root of the crate that the UDL file belongs in.
 
 ```bash
-uniffi-bindgen-cpp path/to/definitions.udl --config path/to/uniffi.toml
+uniffi-bindgen-cpp path/to/definitions.udl --config path/to/global.toml
+```
+
+## Configuring using a library file
+
+The `uniffi.toml` of every crate in the library is found with `cargo metadata`.
+
+```bash
+uniffi-bindgen-cpp your_rust_library.so --out-dir output_directory --config path/to/global.toml
 ```
 
 # C++ Scaffolding

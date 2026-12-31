@@ -1,11 +1,47 @@
 # Configuration options
 
-It's possible to configure some settings by passing `--config` argument to the generator. All
+It's possible to configure some settings in the `uniffi.toml` file in the root of each crate. All
 configuration keys are defined in `bindings.cpp` section.
 
+## Global configuration
+
+Several crates can be configured in one place, by passing UniFFI's
+[global configuration file](https://mozilla.github.io/uniffi-rs/latest/configuration.html#global-configuration)
+to the generator with the `--config` argument. It is used the same way when generating with a
+single UDL file or a library file.
+
 ```bash
-uniffi-bindgen-cpp path/to/definitions.udl --config path/to/uniffi.toml
+uniffi-bindgen-cpp path/to/definitions.udl --config path/to/global.toml
+uniffi-bindgen-cpp your_rust_library.so --out-dir output_directory --config path/to/global.toml
 ```
+
+The file has three optional sections:
+
+- `[crate-roots]` - maps crate names to their root directories, where their `uniffi.toml` and
+    UDL files are looked for. Paths are relative to the directory of the global configuration
+    file.
+- `[defaults]` - configuration applied to every crate, in the same format as `uniffi.toml`.
+- `[crates.<name>]` - configuration applied to a single crate, in the same format as
+    `uniffi.toml`.
+
+The `uniffi.toml` of a crate overrides `[defaults]`, and `[crates.<name>]` overrides both.
+
+```toml
+# Every crate uses this enum style, unless its `uniffi.toml` sets another one.
+[defaults.bindings.cpp]
+enum_style = "Capitalized"
+
+# Added to the renames in the `uniffi.toml` of `my_crate`.
+[crates.my_crate.bindings.cpp.rename]
+RustRecord = "CppRecord"
+
+[crate-roots]
+my_crate = "./components/my_crate"
+```
+
+A file with none of these sections, such as a `uniffi.toml`, is ignored with a warning.
+
+## Options
 
 - `custom_types` - properties for custom type defined in UDL with `[Custom] typedef string Url;`.
 
